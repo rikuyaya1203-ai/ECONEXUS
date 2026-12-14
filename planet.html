@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project AQUA: My planet</title>
+  <link rel="stylesheet" href="planet.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Project AQUA</h1>
+      <p class="tag">One planet. One mission.</p>
+    </div>
+    <p class="pts">AQUA points <strong id="pts">0</strong></p>
+  </header>
+
+  <main class="layout">
+    <section class="left" aria-label="Your planet">
+      <div class="planetwrap">
+        <canvas id="planet" width="480" height="480" role="img" aria-label="Your planet, shown as a rotating globe. Use the plot buttons below to design your area."></canvas>
+        <p class="small center">Drag the planet to spin it. Pick a plot by clicking its number, or use the buttons below.</p>
+        <div class="plots" id="plotList" role="group" aria-label="Plots"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="stageName">Stage 1</h2>
+        <p id="stageText"></p>
+        <div class="bar" aria-hidden="true"><div id="stageFill"></div></div>
+        <p class="small" id="stageNext"></p>
+      </div>
+
+      <div class="card">
+        <h2>Design your area</h2>
+        <p class="small" id="hint">Select a plot on the planet, then choose what to place.</p>
+        <div class="tray" id="tray"></div>
+        <button type="button" class="btn" id="removeBtn" hidden></button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-labelledby="learnTitle">
+        <h2 id="learnTitle">Today's fact</h2>
+        <p id="factText"></p>
+        <p class="small" id="factSrc"></p>
+        <button type="button" class="btn primary" id="learnBtn">I read it (+5 points)</button>
+      </section>
+
+      <section class="card" aria-labelledby="waterTitle">
+        <h2 id="waterTitle">Water monitor</h2>
+        <p class="big" id="waterRange">0 mL</p>
+        <p class="small" id="waterNote"></p>
+      </section>
+
+      <section class="card" aria-labelledby="globalTitle">
+        <h2 id="globalTitle">Global planet</h2>
+        <p>Coming in V1.2. It will combine anonymous mission points from players around the world. Nothing on this screen is a real ranking or a real shared score yet.</p>
+      </section>
+    </aside>
+  </main>
+
+  <p id="toast" role="status" aria-live="polite"></p>
+
+  <footer>
+    <p class="small">This is a virtual game. Points and planets do not plant real forests or save real water, and the water figures are published estimates, not measurements of your use. Only counts, points, and your planet layout are stored (in your browser, backed up through browser sync if it is on). Message text is never read or saved.</p>
+    <button type="button" class="btn" id="resetBtn">Reset my planet</button>
+  </footer>
+
+  <script src="estimate.js"></script>
+  <script src="aqua.js"></script>
+  <script src="globe.js"></script>
+  <script src="planet.js"></script>
+</body>
+</html>

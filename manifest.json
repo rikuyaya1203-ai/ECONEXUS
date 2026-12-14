@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Project AQUA (AI Water Meter)",
+  "version": "1.1.0",
+  "description": "Estimates the water behind your AI chatbot use (ChatGPT, Claude, Gemini) and lets you grow a virtual planet. Counts and your planet back up through browser sync.",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "estimate.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "AI Water Meter",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
