@@ -11,7 +11,14 @@
     <p class="sub">Estimated water behind your AI chatbot messages</p>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" class="tab on" id="tabMeterBtn" aria-selected="true" aria-controls="tabMeter">Water Meter</button>
+    <button type="button" role="tab" class="tab" id="tabCompBtn" aria-selected="false" aria-controls="tabComp">Competition</button>
+  </nav>
+
+  <div id="tabMeter" role="tabpanel">
   <p class="status" id="pageStatus" role="status"></p>
+  <button type="button" class="open" id="openEarth">Open Earth Explorer</button>
   <button type="button" class="open" id="openPlanet">Open my planet</button>
 
   <section aria-labelledby="todayLabel">
@@ -35,12 +42,50 @@
     <label><input type="checkbox" id="optBadge"> Show badge on ChatGPT</label>
     <button type="button" id="reset">Reset counts on all devices</button>
   </section>
+  </div>
+
+  <div id="tabComp" role="tabpanel" hidden>
+    <section class="wallet" aria-label="Your coins">
+      <div><span class="k">Coins</span><span class="v" id="coins">0</span></div>
+      <div><span class="k">Today's score</span><span class="v" id="score">&mdash;</span></div>
+    </section>
+
+    <section aria-labelledby="chTitle">
+      <h2 id="chTitle">AI Platform Challenge</h2>
+      <p class="badge" id="liveBadge" role="status">NO MESSAGES YET</p>
+      <p class="note" id="liveNote"></p>
+      <div class="track" role="img" aria-label="Today's estimate compared with the daily budget"><div class="fill low" id="budgetFill"></div></div>
+      <p class="cap" id="budgetCap"></p>
+      <div id="platforms" class="plats"></div>
+      <p class="note" id="weekNote"></p>
+      <button type="button" class="open" id="exchange">Exchange 100 coins for 5 AQUA points</button>
+      <p class="note" id="compMsg" role="status"></p>
+    </section>
+
+    <section aria-labelledby="comTitle">
+      <h2 id="comTitle">Community Challenge <span class="demo">DEMO</span></h2>
+      <p class="note">No other players exist yet. These rows are made-up examples; only "You" is real.</p>
+      <ol class="board" id="board"></ol>
+    </section>
+
+    <section aria-labelledby="histTitle">
+      <h2 id="histTitle">Recent results</h2>
+      <ul class="hist" id="hist"></ul>
+    </section>
+
+    <footer>
+      <p>A day is judged after it ends, on all your counted messages: the high estimate (incl. power-plant water) against a 500 mL budget. Win = 95% or less, draw = up to 105%, loss = over. Days with no messages are skipped. A win pays 500 coins, up to 4 paid wins a week. It scores your own estimated water use, not what ChatGPT, Claude or Gemini actually use. Coins and planets are virtual and do not save real water. This prototype wallet is stored in your browser, so it is not tamper-proof.</p>
+    </footer>
+  </div>
 
   <footer>
-    <p>These are estimates, not measurements. They apply published OpenAI figures for ChatGPT (July 2026, U.S. power grid): the low end is a typical query, the high end is the average query, which includes heavy tasks. Other chatbots use the same estimate as a stand-in, because their providers publish different or no per-query figures. Only message counts and settings are stored. If browser sync is on, they back up through your Chrome or Edge account and appear on your other devices.</p>
+    <p>These are estimates, not measurements. They apply published OpenAI figures for ChatGPT (July 2026, U.S. power grid): the low end is a typical query, the high end is the average query, which includes heavy tasks. Other chatbots use the same estimate as a stand-in, because their providers publish different or no per-query figures. Only message counts and settings are stored. The Earth Explorer contacts public data services only when you click a country. If browser sync is on, they back up through your Chrome or Edge account and appear on your other devices.</p>
   </footer>
 
   <script src="estimate.js"></script>
+  <script src="aqua.js"></script>
+  <script src="competition.js"></script>
   <script src="popup.js"></script>
+  <script src="competition-ui.js"></script>
 </body>
 </html>

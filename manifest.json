@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Project AQUA (AI Water Meter)",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "Estimates the water behind your AI chatbot use (ChatGPT, Claude, Gemini) and lets you grow a virtual planet. Counts and your planet back up through browser sync.",
   "permissions": [
     "storage"

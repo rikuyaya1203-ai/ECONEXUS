@@ -116,6 +116,21 @@
     return counts;
   }
 
+  // Every day's counts split by chatbot: { "2026-12-14": { chatgpt: 5, claude: 2 } }
+  async function loadDaysBySite() {
+    await migrate();
+    const all = await chrome.storage.sync.get(null);
+    const out = {};
+    for (const [k, v] of Object.entries(all)) {
+      const m = DAY_KEY.exec(k);
+      if (!m) continue;
+      const site = m[3] || "chatgpt";
+      out[m[1]] = out[m[1]] || {};
+      out[m[1]][site] = (out[m[1]][site] || 0) + v;
+    }
+    return out;
+  }
+
   async function loadTodayBySite() {
     await migrate();
     const all = await chrome.storage.sync.get(null);
@@ -177,6 +192,6 @@
     PER_QUERY_ML, TEASPOON_ML, BOTTLE_ML, SITE_LABELS,
     estimateMl, formatMl, formatRange, describe,
     dateKey, sumLastDays,
-    loadCounts, loadTodayBySite, addQueries, resetCounts, loadPrefs, savePrefs,
+    loadCounts, loadTodayBySite, loadDaysBySite, addQueries, resetCounts, loadPrefs, savePrefs,
   };
 })(globalThis);

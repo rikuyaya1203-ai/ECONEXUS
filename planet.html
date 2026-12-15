@@ -18,9 +18,7 @@
   <main class="layout">
     <section class="left" aria-label="Your planet">
       <div class="planetwrap">
-        <canvas id="planet" width="480" height="480" role="img" aria-label="Your planet, shown as a rotating globe. Use the plot buttons below to design your area."></canvas>
-        <p class="small center">Drag the planet to spin it. Pick a plot by clicking its number, or use the buttons below.</p>
-        <div class="plots" id="plotList" role="group" aria-label="Plots"></div>
+        <svg id="planet" viewBox="0 0 400 400" role="group" aria-label="Your planet with 12 plots"></svg>
       </div>
 
       <div class="card">
@@ -68,7 +66,6 @@
 
   <script src="estimate.js"></script>
   <script src="aqua.js"></script>
-  <script src="globe.js"></script>
   <script src="planet.js"></script>
 </body>
 </html>

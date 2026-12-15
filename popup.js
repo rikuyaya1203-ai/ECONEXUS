@@ -89,6 +89,11 @@
     }
   }
 
+  $("openEarth").addEventListener("click", () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL("earth.html") });
+    window.close();
+  });
+
   $("openPlanet").addEventListener("click", () => {
     chrome.tabs.create({ url: chrome.runtime.getURL("planet.html") });
     window.close();

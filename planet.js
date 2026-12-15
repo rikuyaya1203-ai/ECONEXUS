@@ -11,6 +11,24 @@
   let resetArmed = false;
   let resetTimer = null;
 
+  function svg(name, attrs, text) {
+    const e = document.createElementNS(NS, name);
+    Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, attrs[k]));
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // 12 plots: an inner ring of 6 and an outer ring of 6
+  const SLOTS = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    SLOTS.push({ x: 200 + Math.cos(a) * 52, y: 200 + Math.sin(a) * 52 });
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2 + Math.PI / 6;
+    SLOTS.push({ x: 200 + Math.cos(a) * 98, y: 200 + Math.sin(a) * 98 });
+  }
+
   function toast(msg) {
     const t = $("toast");
     t.textContent = msg;
@@ -19,150 +37,56 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
   }
 
-  // ---- globe ----
-  const G = globalThis.Globe;
-  const canvas = $("planet");
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const off = document.createElement("canvas");
-  off.width = off.height = W;
-  const octx = off.getContext("2d");
-  const img = octx.createImageData(W, W);
-  const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  const reduced = !!(globalThis.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const world = G.makeWorld();
-  let tex = null;
-  let rot = 0.9, tilt = 0.32, cloudRot = 0, targetRot = null;
-  let hover = false, dragging = false, dragX = 0, dragMoved = 0, dirty = true, lastT = 0;
+  function drawPlanet() {
+    const root = $("planet");
+    root.textContent = "";
+    const stage = A.stageFor(state.earned).n;
+    const ocean = ["#3f7f96", "#2f8aa0", "#2a93a6", "#25a0b0"][stage - 1];
+    const land = ["#b9a46c", "#7fae5a", "#5f9f4e", "#4aa857"][stage - 1];
 
-  const stars = document.createElement("canvas");
-  stars.width = stars.height = W;
-  (function drawStars() {
-    const s = stars.getContext("2d");
-    for (let i = 0; i < 90; i++) {
-      const x = (i * 97 + (i * i) % 53) % W, y = (i * 61 + (i * 7) % 89) % W;
-      s.globalAlpha = 0.35 + ((i * 13) % 6) / 10;
-      s.fillStyle = i % 9 === 0 ? "#ffe9b8" : "#d6ecf2";
-      s.beginPath();
-      s.arc(x, y, 0.5 + (i % 4) * 0.35, 0, 6.2832);
-      s.fill();
+    for (let i = 0; i < 34; i++) {
+      const x = (i * 97) % 400, y = (i * 53 + 17) % 400;
+      if (Math.hypot(x - 200, y - 200) < 168) continue;
+      root.appendChild(svg("circle", { cx: x, cy: y, r: 0.6 + (i % 3) * 0.4, fill: "#cfe6ea", opacity: 0.6 }));
     }
-  })();
-
-  function angDiff(a, b) {
-    let d = a - b;
-    while (d > Math.PI) d -= 2 * Math.PI;
-    while (d < -Math.PI) d += 2 * Math.PI;
-    return d;
-  }
-
-  function drawPlots() {
-    const R = W / 2 / 1.08;
-    for (let i = 0; i < A.SLOT_COUNT; i++) {
-      const v = G.project(i, rot, tilt);
-      if (v[2] < 0.1) continue;
-      const x = W / 2 + v[0] * R, y = W / 2 - v[1] * R, s = 0.5 + 0.5 * v[2];
-      const type = state.placed[i], sel = selected === i;
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, (v[2] - 0.1) * 3);
-      ctx.beginPath();
-      ctx.arc(x, y, 16 * s, 0, 6.2832);
-      ctx.fillStyle = type ? "rgba(8,22,29,.3)" : "rgba(255,255,255,.14)";
-      ctx.fill();
-      ctx.lineWidth = sel ? 3 : 1.5;
-      ctx.strokeStyle = sel ? "#e8c98a" : "rgba(255,255,255,.75)";
-      if (!type) ctx.setLineDash([4, 3]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      if (type) {
-        ctx.font = Math.round(24 * s) + "px " + EMOJI;
-        ctx.fillText(A.ITEMS[type].icon, x, y + 1);
-      } else {
-        ctx.font = "600 " + Math.round(12 * s) + "px system-ui, sans-serif";
-        ctx.fillStyle = "rgba(255,255,255,.9)";
-        ctx.fillText(String(i + 1), x, y + 1);
+    if (stage === 4) {
+      root.appendChild(svg("circle", { cx: 200, cy: 200, r: 162, fill: "none", stroke: "#e8c98a", "stroke-width": 2, opacity: 0.5 }));
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        root.appendChild(svg("text", { x: 200 + Math.cos(a) * 180, y: 200 + Math.sin(a) * 180, "font-size": 14, "text-anchor": "middle", "dominant-baseline": "central", "aria-hidden": "true" }, "\u2728"));
       }
-      ctx.restore();
     }
-  }
+    root.appendChild(svg("circle", { cx: 200, cy: 200, r: 150, fill: ocean }));
+    root.appendChild(svg("circle", { cx: 200, cy: 200, r: 134, fill: land }));
 
-  function draw() {
-    if (!tex) return;
-    G.renderSphere(img.data, W, W, tex, world, { rot, tilt, cloudRot, stage: A.stageFor(state.earned).n });
-    octx.putImageData(img, 0, 0);
-    ctx.clearRect(0, 0, W, W);
-    ctx.drawImage(stars, 0, 0);
-    ctx.drawImage(off, 0, 0);
-    drawPlots();
-  }
-
-  function frame(t) {
-    requestAnimationFrame(frame);
-    if (t - lastT < 45) return; // about 20 frames per second
-    const dt = Math.min(0.1, (t - lastT) / 1000);
-    lastT = t;
-    let changed = dirty;
-    if (targetRot !== null) {
-      const d = angDiff(targetRot, rot);
-      if (Math.abs(d) < 0.004) { rot = targetRot; targetRot = null; }
-      else rot += d * Math.min(1, dt * 6);
-      changed = true;
-    } else if (!reduced && !hover && !dragging && selected === null && !document.hidden) {
-      rot += dt * 0.11;
-      cloudRot += dt * 0.14;
-      changed = true;
+    // automatic growth around the rim (depends on stage)
+    const n = [4, 10, 16, 22][stage - 1];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + 0.3;
+      const r = 126 + (i % 3) * 2;
+      root.appendChild(svg("circle", { cx: 200 + Math.cos(a) * r, cy: 200 + Math.sin(a) * r, r: 3.5, fill: i % 2 ? "#2f6b3a" : "#3f8a4a" }));
     }
-    if (changed) { dirty = false; draw(); }
-  }
-
-  function plotAt(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const sx = W / (rect.width || W);
-    const x = (clientX - rect.left) * sx, y = (clientY - rect.top) * sx, R = W / 2 / 1.08;
-    let best = -1, bestD = 26;
-    for (let i = 0; i < A.SLOT_COUNT; i++) {
-      const v = G.project(i, rot, tilt);
-      if (v[2] < 0.1) continue;
-      const d = Math.hypot(W / 2 + v[0] * R - x, W / 2 - v[1] * R - y);
-      if (d < bestD) { bestD = d; best = i; }
+    if (stage >= 2) {
+      [[0.9, 118], [3.6, 118]].forEach((p) => {
+        root.appendChild(svg("ellipse", { cx: 200 + Math.cos(p[0]) * p[1], cy: 200 + Math.sin(p[0]) * p[1], rx: 14, ry: 8, fill: ocean }));
+      });
     }
-    return best;
-  }
+    if (stage >= 3) {
+      [[2.2, "\uD83D\uDC07"], [4.4, "\uD83E\uDD8B"], [5.6, "\uD83D\uDC26"]].forEach((p) => {
+        root.appendChild(svg("text", { x: 200 + Math.cos(p[0]) * 120, y: 200 + Math.sin(p[0]) * 120, "font-size": 14, "text-anchor": "middle", "dominant-baseline": "central", "aria-hidden": "true" }, p[1]));
+      });
+    }
 
-  canvas.addEventListener("pointerdown", (e) => { dragging = true; dragX = e.clientX; dragMoved = 0; targetRot = null; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not needed for clicks */ } });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - dragX;
-    dragX = e.clientX;
-    dragMoved += Math.abs(dx);
-    rot += dx * 0.009;
-    dirty = true;
-  });
-  canvas.addEventListener("pointerup", (e) => {
-    const wasClick = dragging && dragMoved < 5;
-    dragging = false;
-    if (wasClick) { const i = plotAt(e.clientX, e.clientY); if (i >= 0) selectSlot(i); }
-  });
-  canvas.addEventListener("pointercancel", () => { dragging = false; });
-  canvas.addEventListener("pointerenter", () => { hover = true; });
-  canvas.addEventListener("pointerleave", () => { hover = false; dragging = false; });
-
-  function renderPlots() {
-    const list = $("plotList");
-    list.textContent = "";
-    for (let i = 0; i < A.SLOT_COUNT; i++) {
+    SLOTS.forEach((s, i) => {
       const type = state.placed[i];
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "plot" + (selected === i ? " sel" : "");
-      b.textContent = type ? A.ITEMS[type].icon : String(i + 1);
-      b.setAttribute("aria-label", "Plot " + (i + 1) + ", " + (type ? A.ITEMS[type].label : "empty"));
-      b.setAttribute("aria-pressed", selected === i ? "true" : "false");
-      b.addEventListener("click", () => selectSlot(i));
-      list.appendChild(b);
-    }
+      const g = svg("g", { class: "slot" + (selected === i ? " sel" : ""), role: "button", tabindex: "0",
+        "aria-label": "Plot " + (i + 1) + ", " + (type ? A.ITEMS[type].label : "empty") });
+      g.appendChild(svg("circle", { class: "ring", cx: s.x, cy: s.y, r: 19, fill: type ? "rgba(8,22,29,.25)" : "rgba(255,255,255,.12)", stroke: "#e6f1f0", "stroke-opacity": 0.55, "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+      if (type) g.appendChild(svg("text", { x: s.x, y: s.y + 1, "font-size": 26, "text-anchor": "middle", "dominant-baseline": "central" }, A.ITEMS[type].icon));
+      g.addEventListener("click", () => selectSlot(i));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectSlot(i); } });
+      root.appendChild(g);
+    });
   }
 
   function renderStatus() {
@@ -231,18 +155,9 @@
     }
   }
 
-  function renderAll() {
-    tex = G.paintTexture(world, A.stageFor(state.earned).n, state.placed);
-    dirty = true;
-    renderStatus(); renderPlots(); renderTray(); renderLearn();
-  }
+  function renderAll() { drawPlanet(); renderStatus(); renderTray(); renderLearn(); }
 
-  function selectSlot(i) {
-    selected = i;
-    targetRot = -G.plotLon(i);
-    dirty = true;
-    renderPlots(); renderTray();
-  }
+  function selectSlot(i) { selected = i; drawPlanet(); renderTray(); }
 
   async function act(fn) {
     state = await A.load();
@@ -297,6 +212,5 @@
     }
     renderAll();
     renderWater();
-    requestAnimationFrame(frame);
   })();
 })();

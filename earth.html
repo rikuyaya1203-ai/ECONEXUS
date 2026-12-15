@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECONEXUS Earth Explorer</title>
+<link rel="stylesheet" href="earth.css"></head><body>
+<canvas id="c"></canvas>
+<div id="lay"><button type="button" id="bOz" class="on">OZONE LAYER</button><button type="button" id="bCo" class="on">CO₂ LAYER</button></div>
+
+<div class="h hex" id="hx1" style="left:17%;top:0;width:12%;height:20px"></div>
+<div class="h hex" id="hx2" style="left:56%;top:0;width:14%;height:20px"></div>
+<div class="h hex" id="hx3" style="left:74%;top:0;width:25%;height:34px"></div>
+<div class="h hex" id="hx4" style="left:0;top:14%;width:11%;height:10px"></div>
+
+<div class="h" style="left:10%;top:9%"><span class="g">●</span> <span class="w">Source Code Data</span>
+<span class="d">  Execute</span>
+<svg width="170" height="22"><polyline id="wv" fill="none" stroke="#6fdccf" stroke-width="1" points=""/></svg>
+<span class="w">Online Data F</span>
+<span class="d">  DATA MODE A</span></div>
+
+<div class="h" id="gauges"></div>
+
+<div class="h" id="eff" style="left:2%;bottom:15%;max-width:250px;white-space:normal"></div>
+
+<div class="h rd" style="right:10%;top:14%;line-height:1.55">
+<span class="w">Online Data Feed</span>
+<span class="d">▪ DATA MODE A  ▪ DATA MOD</span>
+
+<span class="w">Input Mode QRS</span>
+<span class="d">  ANALYSIS PROCE</span>
+
+<span class="w">Data Purge: Sector 0010</span>
+<span class="d">  ANALYSIS PROCESSING NODE</span>
+
+<span class="w">Decoding Data SQR : <span class="g">6680</span></span>
+<span class="d">  ANALYSIS PROCESSING NODE</span>
+<span class="g">▪</span> <span class="g" id="dec">927998058 404 32907</span></div>
+
+<div class="h rd" style="right:7%;bottom:26%;line-height:2.1"><span class="d">Data A</span>
+<span class="w">AAM</span>
+<span class="w">ACS</span>
+<span class="w">QTA</span></div>
+<div class="h" style="right:6%;bottom:9.5%"><span class="d">SECTOR / 82</span>
+<span class="big">79</span></div>
+
+<div id="line"></div><div class="c" style="left:41%;width:30px;height:30px"></div><div class="c" style="left:47%;width:34px;height:34px;bottom:calc(5.5% - 17px)"></div><div class="c" style="left:69%;width:44px;height:44px;bottom:calc(5.5% - 22px)"></div><div id="mk"></div>
+<div class="h" id="hint">ECONEXUS EARTH EXPLORER · present-day baseline<br>drag to rotate · scroll to zoom · click a country<br>HUD figures are decorative, not measurements · land: Natural Earth</div>
+
+
+<aside id="info" hidden aria-live="polite"><button type="button" id="x" aria-label="Close">×</button><div id="ib"></div></aside>
+
+<script src="estimate.js"></script>
+<script src="countries.js"></script>
+<script src="earth.js"></script>
+</body></html>

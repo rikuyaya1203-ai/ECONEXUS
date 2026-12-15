@@ -20,10 +20,10 @@ A Chrome/Edge extension that counts the messages you send on ChatGPT, Claude (cl
 ## Living Planet (V1.0)
 Click the toolbar icon, then "Open my planet".
 - **Points:** +5 for visiting each day and +5 for reading each day's fact. Points do NOT come from using AI, so using more AI never earns more.
-- **Evolution:** Your planet is a rotating, lit globe (drawn in code, no images or downloads) with oceans, clouds, ice caps, and an atmosphere. It moves through four stages by lifetime points (0, 50, 150, 300): Awakening (dry and dusty), Growing, Thriving, Paradise (lush green with polar aurora). Drag it to spin; it pauses while you hover or design.
+- **Evolution:** Your planet moves through four stages by lifetime points (0, 50, 150, 300): Awakening, Growing, Thriving, Paradise.
 - **Design your area:** 12 plots. Forest (10 points), Lake (20), Waterfall (40, Stage 2), Creatures (15, Stage 3). Removing an item refunds its points.
 - **Saved:** In browser sync storage next to your counts. No server, no accounts yet.
-- **Not in V1.0:** the global planet, missions and quizzes (V1.1), accounts and cloud (V1.2, Supabase), world events and rankings (V1.3), and a full 3D engine. The Global planet panel is a placeholder, not a real score. A true 3D engine (Three.js) would have to be bundled inside the extension, since extensions cannot load scripts from the internet.
+- **Not in V1.0:** the global planet, missions and quizzes (V1.1), accounts and cloud (V1.2, Supabase), world events and rankings (V1.3), and a 3D planet. The Global planet panel is a placeholder, not a real score. Three.js is left for later because extensions cannot load scripts from the internet; it would have to be bundled inside the extension.
 - It is a virtual game. Points do not plant real forests or save real water.
 
 ## If nothing is counted
@@ -40,10 +40,26 @@ To add another chatbot: add an entry to SITES in content.js, its address to "mat
 Counts and settings are kept in chrome.storage.sync, so your browser account (Chrome or Edge sync) backs them up and carries them to your other devices. There is no separate login and no server of ours. This only works if you are signed in to the browser with sync turned on; otherwise the data stays on this device and syncs once you sign in. Each device writes its own keys, so devices never overwrite each other. Daily detail is kept for 60 days; older days are folded into one running total to stay under the sync storage limit. "Reset counts" erases counts on all synced devices. Counts from v0.1 move into sync automatically.
 
 ## Privacy
-Only daily message counts and two settings are stored. Message text is never read or saved. Nothing is sent to any server of ours; the only network traffic is your browser's own account sync.
+Only daily message counts and two settings are stored. Message text is never read or saved. Nothing is sent to any server of ours. Network traffic: your browser's own account sync, and (only when you click a country in the Earth Explorer) requests to RestCountries, Open-Meteo, the World Bank and Wikipedia for that country's public data. No message text or counts are ever sent.
 
 ## Known limits
 - Written without access to the live chatbot pages, so the page selectors in content.js are best guesses and untested: ChatGPT [data-message-author-role="user"], Claude [data-testid="user-message"], Gemini <user-query>. If a site changes its page or the guess is wrong, update the selector in content.js.
 - It cannot see message length, so it cannot tell a short question from a long coding task. That is why it shows a range.
 - A new chat may occasionally be counted twice if the page re-labels the message.
 - Figures are company estimates for U.S. sites; your actual footprint depends on which data center and grid served you.
+
+## Competition (V1.0 prototype)
+Popup, "Competition" tab. Files: competition.js (logic), competition-ui.js (tab), plus a small addition to estimate.js (loadDaysBySite).
+- **AI Platform Challenge:** each finished day is judged on all your counted messages: high estimate (incl. power-plant water) vs a 500 mL budget. 95% or less = win, up to 105% = draw, over = loss. Days with no messages are skipped. Score: 100 = nothing used, 50 = on budget, 0 = double.
+- **Coins:** 500 per win, max 4 paid wins per Mon-Sun week. Using more AI never earns anything. Exchange 100 coins for 5 AQUA points (My Earth currency).
+- **Community Challenge:** DEMO only. No real users or leaderboard until a server exists (planned with the V1.2 cloud work).
+- **Not tamper-proof:** coins live in browser sync storage and can be edited by their owner. Real rewards and rankings need server-side validation.
+- It scores your estimated water use, not what each provider really uses.
+
+## Earth Explorer (opening screen)
+Popup, "Open Earth Explorer" (earth.html, earth.js, earth.css, countries.js).
+- **Globe:** dot-matrix Earth drawn from Natural Earth land data. Drag to rotate, scroll to zoom, click a country to fly to it.
+- **Gauges (real baselines, with source and date on screen):** ozone layer (South Pole minimum 105 DU, 17 Oct 2026, NOAA), CO2 (Mauna Loa 429.12 ppm, Jul 2026, NOAA GML), ozone hole (27.1 million km2 maximum, 18 Sep 2026, NASA/NOAA). These are hard-coded values; update them in the GA list in earth.js.
+- **Layer buttons:** OZONE LAYER (violet rim and the hole region near the South Pole) and CO2 LAYER (orange haze).
+- **Water Meter -> Earth:** compares yesterday's estimated water with the day before. Less water = brighter, greener Earth with less haze; more = warmer and hazier. Virtual only; it does not change real air or water.
+- **Country panel (live, fails gracefully offline):** population (RestCountries), capital weather and a 14-day temperature chart (Open-Meteo), freshwater per person, water stress, safe drinking water and CO2 per person (World Bank, latest year shown), and a landscape photo and summary (Wikipedia).

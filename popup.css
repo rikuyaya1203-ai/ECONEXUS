@@ -40,3 +40,25 @@ footer p { margin: 12px 0 0; font-size: 11px; color: var(--muted); }
 .status:empty { display: none; }
 
 .open { width: 100%; margin-top: 10px; background: var(--lake); border-color: var(--lake); color: var(--paper); font-weight: 600; }
+
+/* Competition tab */
+.tabs { display: flex; gap: 4px; margin: 12px 0 4px; border-bottom: 1px solid var(--line); }
+.tab { margin: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 10px; color: var(--muted); }
+.tab.on { color: var(--ink); border-bottom-color: var(--lake); font-weight: 600; }
+[hidden] { display: none !important; }
+.wallet { display: flex; gap: 8px; margin-top: 12px; }
+.wallet > div { flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.wallet .k { display: block; font-size: 11px; color: var(--muted); }
+.wallet .v { font: 600 22px/1.2 Georgia, serif; color: var(--deep); }
+.badge { display: inline-block; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: var(--line); color: var(--muted); }
+.badge.win { background: #1f7a4d; color: #fff; }
+.badge.draw { background: #b98a1c; color: #fff; }
+.badge.loss { background: #b3402f; color: #fff; }
+.plats { margin: 8px 0 0; display: grid; gap: 4px; }
+.plats label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.plats .n { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+.demo { margin-left: 4px; padding: 1px 6px; border-radius: 4px; font-size: 10px; background: var(--line); color: var(--muted); }
+.board, .hist { margin: 4px 0 0; padding: 0; list-style: none; }
+.board li, .hist li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.board li.me { font-weight: 700; }
+.hist .win { color: #1f7a4d; } .hist .loss { color: #b3402f; } .hist .draw { color: #b98a1c; }
